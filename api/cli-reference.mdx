@@ -1,0 +1,336 @@
+---
+title: "CLI Reference"
+description: "Complete command-line interface reference for CommitaAI"
+---
+
+## Overview
+
+CommitaAI is an AI-powered CLI tool that generates meaningful Git commit messages based on your staged changes.
+
+**Version:** 0.0.3
+
+**Binary:** `commitaai`
+
+## Installation
+
+```bash
+npm install -g commitaai
+```
+
+## Global Usage
+
+```bash
+commitaai [command] [options]
+```
+
+The CLI provides an interactive experience for generating and committing changes with AI-crafted messages.
+
+---
+
+## Commands
+
+### `commitaai generate`
+
+Generates a commit message based on your staged Git changes.
+
+**Alias:** `g`
+
+#### Syntax
+
+```bash
+commitaai generate
+commitaai g
+```
+
+#### Description
+
+This command:
+1. Fetches the diff of staged changes using `git diff --staged`
+2. Sends the diff to OpenAI (GPT-4o-mini model)
+3. Generates a contextual commit message
+4. Displays the formatted message
+5. Prompts you to confirm and commit
+
+#### Prerequisites
+
+- Must be run in a Git repository
+- Must have staged changes (`git add` files first)
+- Requires OpenAI API key (will prompt if not configured)
+
+#### Workflow
+
+<Steps>
+  <Step title="Stage your changes">
+    ```bash
+    git add <files>
+    ```
+  </Step>
+  
+  <Step title="Run generate command">
+    ```bash
+    commitaai generate
+    ```
+  </Step>
+  
+  <Step title="Review generated message">
+    The tool displays the AI-generated commit message.
+  </Step>
+  
+  <Step title="Confirm or abort">
+    Answer the prompt: "Do you want to commit with the above message?"
+  </Step>
+</Steps>
+
+#### Examples
+
+<CodeGroup>
+```bash Basic usage
+# Stage your changes
+git add src/services/gitService.js
+
+# Generate commit message
+commitaai generate
+```
+
+```bash Using alias
+# Stage changes
+git add .
+
+# Generate with short alias
+commitaai g
+```
+</CodeGroup>
+
+#### Output Example
+
+```
+Fetching git diff...
+Generating commit message...
+✓ Commit message generated successfully!
+
+Your Commit Message:
+Refactor git service to improve error handling
+
+? Do you want to commit with the above message? (Y/n)
+```
+
+#### Error Handling
+
+<ResponseField name="Not a git repository" type="error">
+  Thrown when command is run outside a Git repository.
+  
+  ```
+  Error: Not a git repository.
+  ```
+</ResponseField>
+
+<ResponseField name="No staged changes" type="error">
+  Thrown when there are no staged changes to commit.
+  
+  ```
+  Error: No staged changes detected. Please stage your changes using `git add filename` then rerun the command
+  ```
+</ResponseField>
+
+<ResponseField name="API key missing" type="prompt">
+  If no OpenAI API key is configured, the tool will prompt you to enter one.
+  
+  ```
+  OpenAI API key is not set.
+  ? Please enter your OpenAI API key:
+  ```
+</ResponseField>
+
+---
+
+### `commitaai configure`
+
+Configure or update your OpenAI API key.
+
+#### Syntax
+
+```bash
+commitaai configure
+```
+
+#### Description
+
+This command manages your OpenAI API key stored in the `.env` file in your current directory. It provides an interactive experience to:
+- Set a new API key if none exists
+- Update an existing API key
+- Keep the current API key
+
+#### Workflow
+
+<Steps>
+  <Step title="Run configure command">
+    ```bash
+    commitaai configure
+    ```
+  </Step>
+  
+  <Step title="Choose action (if key exists)">
+    - **Update existing key**: Replace the current key
+    - **Keep current key**: Exit without changes
+  </Step>
+  
+  <Step title="Enter API key">
+    Input your OpenAI API key when prompted.
+  </Step>
+  
+  <Step title="Confirmation">
+    The tool saves the key to `.env` and confirms success.
+  </Step>
+</Steps>
+
+#### Examples
+
+<CodeGroup>
+```bash First-time setup
+commitaai configure
+# Prompts: Enter your OpenAI API key:
+# Output: 🔑 API key saved successfully!
+```
+
+```bash Update existing key
+commitaai configure
+# Prompts: An API key already exists:
+#   1) Update existing key
+#   2) Keep current key
+# Select: Update existing key
+# Prompts: Enter new OpenAI API key:
+# Output: ✅ API key updated successfully!
+```
+</CodeGroup>
+
+#### Storage
+
+API keys are stored in a `.env` file in your current working directory:
+
+```bash .env
+OPENAI_API_KEY=sk-proj-...
+```
+
+<Warning>
+  **Security:** Never commit your `.env` file to version control. Add it to `.gitignore`.
+</Warning>
+
+#### Error Handling
+
+<ResponseField name="Empty API key" type="validation">
+  The tool validates that the API key is not empty.
+  
+  ```
+  API key is required
+  ```
+</ResponseField>
+
+<ResponseField name="Configuration error" type="error">
+  If file operations fail, an error is displayed and the process exits.
+  
+  ```
+  ❌ Error configuring API key: [error message]
+  ```
+</ResponseField>
+
+---
+
+## Global Options
+
+<ParamField path="--version" type="flag">
+  Display the version number.
+  
+  ```bash
+  commitaai --version
+  # Output: 0.0.3
+  ```
+</ParamField>
+
+<ParamField path="--help" type="flag">
+  Display help information for the CLI.
+  
+  ```bash
+  commitaai --help
+  ```
+</ParamField>
+
+---
+
+## Exit Codes
+
+<ResponseField name="0" type="success">
+  Command executed successfully.
+</ResponseField>
+
+<ResponseField name="1" type="error">
+  Command failed due to an error (e.g., no staged changes, API failure, configuration error).
+</ResponseField>
+
+---
+
+## Environment Variables
+
+<ParamField path="OPENAI_API_KEY" type="string" required>
+  Your OpenAI API key for accessing GPT models.
+  
+  ```bash
+  export OPENAI_API_KEY="sk-proj-..."
+  ```
+  
+  Alternatively, use `commitaai configure` to set it in `.env`.
+</ParamField>
+
+<ParamField path="NODE_ENV" type="string" default="development">
+  Controls logging verbosity:
+  - `production`: Only error logs
+  - `development`: Info and error logs
+  
+  ```bash
+  export NODE_ENV=production
+  ```
+</ParamField>
+
+---
+
+## Common Workflows
+
+### Quick Commit
+
+```bash
+# Stage all changes
+git add .
+
+# Generate and commit
+commitaai g
+# Review message, confirm with Y
+```
+
+### Selective Commit
+
+```bash
+# Stage specific files
+git add src/service.js src/utils.js
+
+# Generate message for these changes only
+commitaai generate
+```
+
+### First-Time Setup
+
+```bash
+# Configure API key
+commitaai configure
+
+# Stage and generate
+git add .
+commitaai g
+```
+
+---
+
+## Notes
+
+- The tool uses OpenAI's **GPT-4o-mini** model for generating commit messages
+- Generated messages are formatted to remove markdown code blocks and boilerplate text
+- Commit messages are properly escaped when passed to `git commit`
+- The tool uses `simple-git` for Git operations and `inquirer` for interactive prompts

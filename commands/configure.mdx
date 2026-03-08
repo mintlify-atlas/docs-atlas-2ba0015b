@@ -1,0 +1,306 @@
+---
+title: 'Configure Command'
+description: 'Manage your OpenAI API key and CommitaAI settings'
+---
+
+## Overview
+
+The `configure` command helps you set up and manage your OpenAI API key, which is required for CommitaAI to generate commit messages. It provides an interactive interface for adding a new API key or updating an existing one.
+
+## Command Syntax
+
+```bash
+commitaai configure
+```
+
+## What It Does
+
+The configure command:
+- Checks if an OpenAI API key already exists in your `.env` file
+- Prompts you to enter a new key or update the existing one
+- Validates that the API key is not empty
+- Saves the key securely to a `.env` file in the current directory
+- Provides confirmation when the key is successfully saved
+
+## Step-by-Step Usage
+
+<Steps>
+  <Step title="Run the Configure Command">
+    Open your terminal in your project directory and run:
+    ```bash
+    commitaai configure
+    ```
+  </Step>
+  
+  <Step title="Choose Action (if key exists)">
+    If an API key already exists, you'll see:
+    ```
+    ? An API key already exists:
+      ❯ Update existing key
+        Keep current key
+    ```
+    Use arrow keys to select your choice.
+  </Step>
+  
+  <Step title="Enter Your API Key">
+    When prompted, paste your OpenAI API key:
+    ```
+    ? Enter your OpenAI API key: sk-proj-...
+    ```
+    The input is validated to ensure it's not empty.
+  </Step>
+  
+  <Step title="Confirmation">
+    Upon success, you'll see:
+    ```
+    ✅ API key saved successfully!
+    ```
+    or
+    ```
+    ✅ API key updated successfully!
+    ```
+  </Step>
+</Steps>
+
+## First-Time Setup
+
+When running configure for the first time:
+
+```bash
+commitaai configure
+# ? Enter your OpenAI API key: 
+```
+
+Paste your API key and press Enter. The key will be saved to `.env` in the current directory:
+
+```bash
+🔑 API key saved successfully!
+```
+
+## Updating an Existing Key
+
+If you already have an API key configured:
+
+```bash
+commitaai configure
+# ? An API key already exists:
+#   ❯ Update existing key
+#     Keep current key
+```
+
+Select **"Update existing key"** and enter your new key:
+
+```bash
+# ? Enter new OpenAI API key: sk-proj-new-key-here
+
+✅ API key updated successfully!
+```
+
+## Keeping Your Current Key
+
+If you want to verify configuration without changing anything:
+
+```bash
+commitaai configure
+# Select "Keep current key"
+
+Keeping existing API key
+```
+
+## Where the API Key Is Stored
+
+CommitaAI stores your OpenAI API key in a `.env` file located in your **current working directory**:
+
+```
+/your/project/directory/.env
+```
+
+The file format is:
+
+```bash
+OPENAI_API_KEY=sk-proj-your-key-here
+```
+
+<Note>
+  The `.env` file is created in the **current directory** where you run the command, not in your home directory.
+</Note>
+
+### Configuration File Behavior
+
+- If `.env` doesn't exist, it will be created (source/cli/commands/configureSetting.js:6)
+- If `.env` exists, the command updates the `OPENAI_API_KEY` line
+- Other environment variables in the file are preserved
+- The key is stored in plain text
+
+## Security Considerations
+
+<Warning>
+  Your API key is stored in **plain text** in the `.env` file. Take precautions to protect it.
+</Warning>
+
+### Best Practices
+
+1. **Add `.env` to `.gitignore`**
+   ```bash
+   echo ".env" >> .gitignore
+   ```
+   This prevents accidentally committing your API key to version control.
+
+2. **Set Appropriate File Permissions**
+   ```bash
+   chmod 600 .env  # Read/write for owner only
+   ```
+
+3. **Never Share Your API Key**
+   - Don't commit it to Git repositories
+   - Don't share it in public forums or chat
+   - Don't include it in screenshots
+
+4. **Rotate Keys Regularly**
+   - Generate new keys periodically from OpenAI dashboard
+   - Update using `commitaai configure`
+
+5. **Use Project-Specific Keys**
+   - Consider using different API keys for different projects
+   - Set usage limits on keys in OpenAI dashboard
+
+<Info>
+  If your API key is compromised, revoke it immediately in the [OpenAI dashboard](https://platform.openai.com/api-keys) and generate a new one.
+</Info>
+
+## How to Get an OpenAI API Key
+
+If you don't have an OpenAI API key yet:
+
+<Steps>
+  <Step title="Create an OpenAI Account">
+    Visit [OpenAI Platform](https://platform.openai.com/signup) and sign up for an account.
+  </Step>
+  
+  <Step title="Navigate to API Keys">
+    Go to [API Keys section](https://platform.openai.com/api-keys) in your account dashboard.
+  </Step>
+  
+  <Step title="Generate a New Key">
+    Click **"Create new secret key"**, give it a name (e.g., "CommitaAI"), and copy the generated key.
+    
+    <Warning>
+      The key is only shown once! Save it immediately.
+    </Warning>
+  </Step>
+  
+  <Step title="Configure CommitaAI">
+    Run `commitaai configure` and paste your new API key.
+  </Step>
+  
+  <Step title="Add Credits (if needed)">
+    New accounts may need to add billing information and credits at [OpenAI Billing](https://platform.openai.com/account/billing).
+  </Step>
+</Steps>
+
+## Validation
+
+The configure command includes input validation:
+
+```javascript
+// From source/cli/commands/configureSetting.js:49
+validate: input => !!input || 'API key is required'
+```
+
+If you try to submit an empty key:
+
+```bash
+? Enter your OpenAI API key: 
+# >> API key is required
+```
+
+## Automatic Configuration During Generate
+
+If you run `commitaai generate` without configuring an API key first, it will automatically prompt you:
+
+```bash
+commitaai generate
+# OpenAI API key is not set.
+# ? Please enter your OpenAI API key: 
+```
+
+This uses the same storage mechanism as the configure command (source/src/utils/config.js:13-41).
+
+## Error Handling
+
+If an error occurs during configuration:
+
+```bash
+❌ Error configuring API key: <error-message>
+```
+
+Common issues:
+- **Permission denied**: Check write permissions for current directory
+- **Disk full**: Ensure sufficient disk space
+- **Invalid path**: Ensure you're in a valid directory
+
+## Verifying Your Configuration
+
+After configuring, verify your API key is set:
+
+```bash
+# Check if .env file exists and contains your key
+cat .env | grep OPENAI_API_KEY
+# Output: OPENAI_API_KEY=sk-proj-...
+```
+
+Or test it directly:
+
+```bash
+# Stage some changes and try generating
+git add .
+commitaai generate
+```
+
+If configured correctly, it will proceed without prompting for the key.
+
+## Multiple Projects
+
+Since the `.env` file is stored in the current directory, each project can have its own configuration:
+
+```bash
+# Project A
+cd ~/projects/project-a
+commitaai configure  # Creates ~/projects/project-a/.env
+
+# Project B
+cd ~/projects/project-b
+commitaai configure  # Creates ~/projects/project-b/.env
+```
+
+You can use:
+- The same API key across projects
+- Different API keys for different projects (better for cost tracking)
+
+## Technical Details
+
+### Implementation
+
+The configure command is implemented in `source/cli/commands/configureSetting.js:22-66` and:
+
+1. Checks for existing key using regex: `/(^|\n)\s*OPENAI_API_KEY=/`
+2. Uses `inquirer` for interactive prompts
+3. Updates or appends to `.env` file
+4. Provides colored console output using `chalk`
+
+### Environment Loading
+
+CommitaAI loads environment variables using `dotenv` at startup (source/cli/index.js:10):
+
+```javascript
+import dotenv from 'dotenv';
+dotenv.config();
+```
+
+This reads the `.env` file from the current working directory.
+
+## See Also
+
+- [Generate Command](/commands/generate) - Use your configured API key to generate commit messages
+- [Quickstart](/quickstart) - Complete setup guide
+- [OpenAI API Keys Documentation](https://platform.openai.com/docs/api-reference/authentication)

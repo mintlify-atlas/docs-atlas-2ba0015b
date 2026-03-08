@@ -1,0 +1,449 @@
+---
+title: Troubleshooting
+description: Common issues and solutions for CommitaAI
+---
+
+This guide covers common issues you might encounter when using CommitaAI and how to resolve them.
+
+## Common Issues
+
+<AccordionGroup>
+  <Accordion title="No staged changes detected">
+    **Error Message:**
+    ```
+    No staged changes detected. Please stage your changes using `git add filename` then rerun the command
+    ```
+    
+    **Cause:**
+    CommitaAI analyzes staged changes (not unstaged changes) to generate commit messages. This error occurs when you haven't staged any files with `git add`.
+    
+    **Solution:**
+    
+    1. Check which files have changes:
+    ```bash
+    git status
+    ```
+    
+    2. Stage the files you want to commit:
+    ```bash
+    # Stage specific files
+    git add src/myfile.js
+    
+    # Stage all modified files
+    git add .
+    
+    # Stage all files in a directory
+    git add src/
+    ```
+    
+    3. Run CommitaAI again:
+    ```bash
+    commitaai generate
+    ```
+    
+    <Tip>
+      Use `git diff` to see unstaged changes and `git diff --staged` to see what CommitaAI will analyze.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="OpenAI API key is not set">
+    **Error Message:**
+    ```
+    OpenAI API key is not set.
+    Please enter your OpenAI API key:
+    ```
+    
+    **Cause:**
+    CommitaAI requires an OpenAI API key to generate commit messages. This error appears when the `OPENAI_API_KEY` environment variable is not set.
+    
+    **Solution:**
+    
+    **Option 1: Interactive Prompt (Recommended)**
+    
+    When prompted, enter your OpenAI API key. CommitaAI will automatically save it to a `.env` file in your project directory.
+    
+    ```bash
+    commitaai generate
+    # Prompt: Please enter your OpenAI API key:
+    # Enter your key: sk-...
+    # ✅ OpenAI API key has been saved successfully.
+    ```
+    
+    **Option 2: Manual .env File**
+    
+    Create a `.env` file in your project root:
+    
+    ```bash .env
+    OPENAI_API_KEY=sk-your-api-key-here
+    ```
+    
+    <Warning>
+      **Security:** Add `.env` to your `.gitignore` file to prevent committing your API key to version control.
+    </Warning>
+    
+    ```bash .gitignore
+    # Environment files
+    .env
+    .env.local
+    ```
+    
+    **Option 3: Environment Variable**
+    
+    Set the environment variable in your shell:
+    
+    ```bash
+    # Bash/Zsh
+    export OPENAI_API_KEY="sk-your-api-key-here"
+    
+    # Add to ~/.bashrc or ~/.zshrc for persistence
+    echo 'export OPENAI_API_KEY="sk-your-api-key-here"' >> ~/.bashrc
+    source ~/.bashrc
+    ```
+    
+    **Getting an API Key:**
+    
+    1. Visit [OpenAI Platform](https://platform.openai.com/)
+    2. Sign up or log in to your account
+    3. Navigate to API Keys section
+    4. Create a new API key
+    5. Copy the key (you won't be able to see it again)
+  </Accordion>
+
+  <Accordion title="API rate limit exceeded">
+    **Error Message:**
+    ```
+    Failed to generate response with OpenAI.
+    Error: Rate limit exceeded
+    ```
+    
+    **Cause:**
+    OpenAI has rate limits based on your API plan. You've exceeded the number of requests allowed in a time period.
+    
+    **Solution:**
+    
+    1. **Wait and retry** - Rate limits reset after a time period (usually 1 minute or 1 hour depending on the limit):
+    ```bash
+    # Wait a minute, then try again
+    commitaai generate
+    ```
+    
+    2. **Check your OpenAI usage** - Visit your [OpenAI usage dashboard](https://platform.openai.com/usage) to see your current limits
+    
+    3. **Upgrade your plan** - Consider upgrading to a higher tier if you frequently hit rate limits
+    
+    4. **Use the fallback** - CommitaAI attempts to use HuggingFace as a fallback if OpenAI fails, but ensure you have your HuggingFace API key set:
+    ```bash .env
+    OPENAI_API_KEY=sk-your-openai-key
+    HUGGINGFACE_API_KEY=hf_your-huggingface-key
+    ```
+    
+    <Note>
+      Free tier OpenAI accounts have lower rate limits. Consider upgrading to a paid plan for production use.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Network/connection errors">
+    **Error Messages:**
+    ```
+    Failed to generate response with OpenAI.
+    Error: connect ECONNREFUSED
+    Error: getaddrinfo ENOTFOUND api.openai.com
+    ```
+    
+    **Cause:**
+    Network connectivity issues preventing CommitaAI from reaching OpenAI's API.
+    
+    **Solution:**
+    
+    1. **Check your internet connection:**
+    ```bash
+    # Test connectivity to OpenAI
+    curl -I https://api.openai.com
+    ```
+    
+    2. **Check proxy settings** - If you're behind a corporate proxy, configure your environment:
+    ```bash
+    export HTTP_PROXY=http://proxy.company.com:8080
+    export HTTPS_PROXY=http://proxy.company.com:8080
+    ```
+    
+    3. **Check firewall settings** - Ensure your firewall allows outbound HTTPS connections to:
+    - `api.openai.com`
+    - `api-inference.huggingface.co` (fallback)
+    
+    4. **Verify API endpoint accessibility:**
+    ```bash
+    # Test OpenAI API
+    curl https://api.openai.com/v1/models \
+      -H "Authorization: Bearer $OPENAI_API_KEY"
+    ```
+    
+    5. **Try again later** - Temporary service disruptions may occur
+    
+    <Tip>
+      Check [OpenAI Status](https://status.openai.com/) to see if there are any ongoing outages.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Not a git repository">
+    **Error Message:**
+    ```
+    Not a git repository.
+    ```
+    
+    **Cause:**
+    CommitaAI requires a Git repository to analyze changes. This error occurs when you run the command outside of a Git repository.
+    
+    **Solution:**
+    
+    1. **Initialize a Git repository:**
+    ```bash
+    git init
+    ```
+    
+    2. **Verify you're in the correct directory:**
+    ```bash
+    # Check if .git directory exists
+    ls -la | grep .git
+    
+    # Or use git to check
+    git status
+    ```
+    
+    3. **Navigate to your repository:**
+    ```bash
+    cd /path/to/your/repository
+    commitaai generate
+    ```
+    
+    <Note>
+      CommitaAI must be run from within a Git repository (a directory containing a `.git` folder).
+    </Note>
+  </Accordion>
+
+  <Accordion title="Permission denied writing to .env file">
+    **Error Message:**
+    ```
+    EACCES: permission denied, open '.env'
+    ```
+    
+    **Cause:**
+    CommitaAI doesn't have permission to create or modify the `.env` file in the current directory.
+    
+    **Solution:**
+    
+    1. **Check file permissions:**
+    ```bash
+    ls -la .env
+    ```
+    
+    2. **Fix permissions:**
+    ```bash
+    # Make .env writable
+    chmod 644 .env
+    
+    # Or remove and let CommitaAI recreate it
+    rm .env
+    ```
+    
+    3. **Check directory permissions:**
+    ```bash
+    # Ensure you can write to the directory
+    ls -la .
+    
+    # Fix directory permissions if needed
+    chmod 755 .
+    ```
+    
+    4. **Run with appropriate permissions:**
+    ```bash
+    # Avoid using sudo unless absolutely necessary
+    commitaai generate
+    ```
+    
+    <Warning>
+      Don't run CommitaAI with `sudo`. This can create files with root ownership, causing further permission issues.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Error committing changes">
+    **Error Message:**
+    ```
+    Error committing changes: ...
+    ```
+    
+    **Cause:**
+    Git encountered an error when trying to create the commit. Common causes include:
+    - Git user not configured
+    - Pre-commit hooks failing
+    - File conflicts
+    
+    **Solution:**
+    
+    1. **Configure Git user (if not set):**
+    ```bash
+    git config --global user.name "Your Name"
+    git config --global user.email "your.email@example.com"
+    ```
+    
+    2. **Check Git status:**
+    ```bash
+    git status
+    ```
+    
+    3. **Verify pre-commit hooks:**
+    ```bash
+    # Check if hooks are failing
+    ls -la .git/hooks/
+    
+    # Try committing manually to see the error
+    git commit -m "test"
+    ```
+    
+    4. **Resolve any merge conflicts:**
+    ```bash
+    # Check for conflicts
+    git diff
+    
+    # Resolve conflicts and restage
+    git add <resolved-files>
+    ```
+  </Accordion>
+
+  <Accordion title="Invalid or malformed commit message">
+    **Cause:**
+    The AI generated a commit message that contains special characters that break the Git command.
+    
+    **Solution:**
+    
+    1. **Review the generated message** - When CommitaAI shows the message, check for:
+    - Unescaped quotes
+    - Special characters
+    - Line breaks in unexpected places
+    
+    2. **Edit before committing** - When prompted "Do you want to commit with the above message?", choose "No" and commit manually:
+    ```bash
+    git commit -m "your edited message here"
+    ```
+    
+    3. **Use multi-line commits:**
+    ```bash
+    git commit -m "feat(api): add user export" -m "Additional details here"
+    ```
+    
+    <Tip>
+      This issue is rare, as CommitaAI escapes special characters automatically. If you encounter it frequently, please report it on [GitHub Issues](https://github.com/your-repo/commitaai/issues).
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+## Debug Mode
+
+For more detailed error information, check the logs generated by CommitaAI:
+
+```bash
+# CommitaAI uses Winston for logging
+# Logs are typically output to the console during execution
+```
+
+## API Configuration Issues
+
+### Invalid API Key Format
+
+If you receive authentication errors:
+
+```bash
+# OpenAI API keys start with 'sk-'
+# Verify your key format:
+echo $OPENAI_API_KEY
+
+# Should output something like:
+sk-proj-...
+```
+
+### Testing Your API Key
+
+Verify your API key works:
+
+```bash
+curl https://api.openai.com/v1/models \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  | jq '.data[0]'
+```
+
+If this returns model data, your API key is valid.
+
+## Getting Help
+
+If you encounter issues not covered here:
+
+<CardGroup cols={2}>
+  <Card title="GitHub Issues" icon="github" href="https://github.com/your-repo/commitaai/issues">
+    Report bugs or request features
+  </Card>
+  <Card title="Check Logs" icon="file-lines">
+    Review error messages for specific details
+  </Card>
+  <Card title="API Status" icon="signal" href="https://status.openai.com">
+    Check if OpenAI services are operational
+  </Card>
+  <Card title="Documentation" icon="book" href="/">
+    Review the full documentation
+  </Card>
+</CardGroup>
+
+## Reporting Issues
+
+When reporting issues, please include:
+
+1. **CommitaAI version:**
+```bash
+npm list -g commitaai
+# or
+commitaai --version
+```
+
+2. **Node.js version:**
+```bash
+node --version
+```
+
+3. **Operating system:**
+```bash
+uname -a  # Linux/macOS
+# or
+ver  # Windows
+```
+
+4. **Error message** - Copy the complete error output
+
+5. **Steps to reproduce** - What you did before the error occurred
+
+6. **Git status:**
+```bash
+git status
+git diff --staged
+```
+
+<Note>
+  When sharing error reports, ensure you **redact your API keys** from any logs or screenshots.
+</Note>
+
+## Preventive Tips
+
+<CardGroup cols={2}>
+  <Card title="Keep Dependencies Updated" icon="sync">
+    ```bash
+    npm update -g commitaai
+    ```
+  </Card>
+  <Card title="Secure Your API Keys" icon="lock">
+    Always add `.env` to `.gitignore`
+  </Card>
+  <Card title="Test Your Setup" icon="flask">
+    Run a test commit on a new repository first
+  </Card>
+  <Card title="Monitor API Usage" icon="chart-line">
+    Check your OpenAI dashboard regularly
+  </Card>
+</CardGroup>

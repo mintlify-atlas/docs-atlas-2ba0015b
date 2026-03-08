@@ -1,0 +1,113 @@
+---
+title: Installation
+description: How to install and set up CommitaAI
+---
+
+## Installation Options
+
+CommitaAI offers flexible installation options to suit your workflow. Choose the method that works best for you.
+
+<CodeGroup>
+
+```bash npx (Recommended)
+# No installation needed - run directly
+npx commitaai generate
+```
+
+```bash npm
+# Install globally
+npm install -g commitaai
+```
+
+```bash Alternative: Local Installation
+# Install in your project
+npm install commitaai --save-dev
+```
+
+</CodeGroup>
+
+<Note>
+  The `npx` method is recommended as it always uses the latest version without requiring global installation.
+</Note>
+
+## System Requirements
+
+- **Node.js**: Version 14.0 or higher
+- **Git**: Must be installed and initialized in your project
+- **OpenAI API Key**: Required for generating commit messages ([Get one here](https://platform.openai.com/api-keys))
+
+## First-Time Setup
+
+When you run CommitaAI for the first time, you'll need to configure your OpenAI API key. The tool will automatically prompt you if no key is found.
+
+<Steps>
+  <Step title="Get Your OpenAI API Key">
+    If you don't have one already, sign up at [OpenAI Platform](https://platform.openai.com/) and generate an API key from the API keys section.
+  </Step>
+  
+  <Step title="Configure the API Key">
+    Run the configure command to securely store your API key:
+    
+    ```bash
+    npx commitaai configure
+    ```
+    
+    You'll be prompted to enter your API key:
+    
+    ```
+    ? Enter your OpenAI API key: sk-...
+    ```
+  </Step>
+  
+  <Step title="Verify Setup">
+    Your API key is now stored in `.env` in your current directory. The tool will use this key for all future operations.
+    
+    ```bash
+    🔑 API key saved successfully!
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Keep your API key secure! Add `.env` to your `.gitignore` file to prevent accidentally committing it to version control.
+</Warning>
+
+## Updating Your API Key
+
+If you need to update your API key later, simply run the configure command again:
+
+```bash
+npx commitaai configure
+```
+
+You'll be given the option to update or keep your existing key:
+
+```
+? An API key already exists:
+  ❯ Update existing key
+    Keep current key
+```
+
+## Verifying Installation
+
+To verify that CommitaAI is installed correctly, check the version:
+
+```bash
+commitaai --version
+# or with npx
+npx commitaai --version
+```
+
+You should see output like:
+
+```
+0.0.3
+```
+
+## Next Steps
+
+Now that you have CommitaAI installed and configured, you're ready to start generating commit messages!
+
+<Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+  Learn how to generate your first AI-powered commit message
+</Card>

@@ -1,0 +1,165 @@
+---
+title: Configuration
+description: Customize CommitaAI behavior with the .commitrc file
+---
+
+CommitaAI can be customized using a `.commitrc` configuration file in your project root. This file allows you to control the format and structure of generated commit messages.
+
+## Configuration File Location
+
+Create a `.commitrc` file in your project's root directory (the same directory as your `.git` folder):
+
+```bash
+touch .commitrc
+```
+
+## Configuration Structure
+
+The `.commitrc` file uses JSON format with the following structure:
+
+```json .commitrc
+{
+  "type": "feat",
+  "scope": "CLI",
+  "format": "Conventional"
+}
+```
+
+## Configuration Options
+
+<ParamField path="type" type="string" default="feat">
+  The default commit type to use when generating messages. This follows the Conventional Commits specification.
+  
+  **Valid values:**
+  - `feat` - A new feature
+  - `fix` - A bug fix
+  - `docs` - Documentation changes
+  - `style` - Code style changes (formatting, missing semicolons, etc.)
+  - `refactor` - Code refactoring without adding features or fixing bugs
+  - `test` - Adding or updating tests
+  - `chore` - Maintenance tasks, dependencies, build process, etc.
+  - `perf` - Performance improvements
+  - `ci` - CI/CD configuration changes
+  - `build` - Build system or external dependency changes
+</ParamField>
+
+<ParamField path="scope" type="string" optional>
+  The scope of the changes being committed. This provides additional context about which part of the codebase is affected.
+  
+  **Examples:**
+  - `API` - Changes to the API
+  - `CLI` - Command-line interface changes
+  - `auth` - Authentication-related changes
+  - `database` - Database changes
+  - `ui` - User interface changes
+  
+  You can omit this field if you don't want to specify a default scope.
+</ParamField>
+
+<ParamField path="format" type="string" default="Conventional">
+  The commit message format style to use.
+  
+  **Currently supported:**
+  - `Conventional` - Follows the [Conventional Commits](https://www.conventionalcommits.org/) specification
+  
+  <Note>
+    Future versions may support additional formats like Angular, Semantic, or custom templates.
+  </Note>
+</ParamField>
+
+## Configuration Examples
+
+<CodeGroup>
+
+```json Feature Development
+{
+  "type": "feat",
+  "scope": "api",
+  "format": "Conventional"
+}
+```
+
+```json Bug Fixes
+{
+  "type": "fix",
+  "scope": "auth",
+  "format": "Conventional"
+}
+```
+
+```json Documentation Work
+{
+  "type": "docs",
+  "format": "Conventional"
+}
+```
+
+```json Testing
+{
+  "type": "test",
+  "scope": "integration",
+  "format": "Conventional"
+}
+```
+
+```json Refactoring
+{
+  "type": "refactor",
+  "scope": "services",
+  "format": "Conventional"
+}
+```
+
+</CodeGroup>
+
+## How Configuration Affects Generated Messages
+
+When you run `commitaai generate`, the tool:
+
+1. Reads your `.commitrc` file (if present)
+2. Analyzes your staged git changes
+3. Uses AI to generate a commit message description
+4. Formats the message according to your configuration
+
+For example, with this configuration:
+
+```json
+{
+  "type": "feat",
+  "scope": "CLI",
+  "format": "Conventional"
+}
+```
+
+A generated commit might look like:
+
+```
+feat(CLI): add interactive commit message generation
+```
+
+<Tip>
+  You can override the configuration on a per-commit basis by editing the generated message before confirming the commit.
+</Tip>
+
+## Environment-Specific Configurations
+
+You can use different configurations for different projects. Each project's `.commitrc` file is independent.
+
+<Note>
+  The `.commitrc` file should typically be committed to your repository so that all team members use the same commit message conventions.
+</Note>
+
+## No Configuration File
+
+If you don't create a `.commitrc` file, CommitaAI will still work perfectly. The AI will generate descriptive commit messages based on your changes, and you can edit them before committing.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Best Practices" icon="lightbulb" href="/guides/best-practices">
+    Learn how to get the most out of AI-generated commit messages
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/guides/troubleshooting">
+    Solve common configuration issues
+  </Card>
+</CardGroup>

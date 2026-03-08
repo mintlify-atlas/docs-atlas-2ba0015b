@@ -1,97 +1,80 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "CommitaAI"
+description: "AI-powered commit messages that follow best practices"
 ---
 
-## Setting up
+<div className="hero-section" style={{ padding: '4rem 0', textAlign: 'center' }}>
+  <h1 style={{ fontSize: '3.5rem', fontWeight: '700', marginBottom: '1.5rem', color: '#cb0404' }}>
+    Write Better Commits with AI
+  </h1>
+  <p style={{ fontSize: '1.25rem', color: '#666', marginBottom: '2rem', maxWidth: '800px', margin: '0 auto' }}>
+    CommitaAI analyzes your staged changes and generates clear, descriptive commit messages that follow conventional commit standards. Save time and maintain a clean Git history.
+  </p>
+</div>
 
-Get your documentation site up and running in minutes.
+## Get Started in Seconds
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install CommitaAI via npm or use it directly with npx
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Generate your first AI-powered commit message in under 2 minutes
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Key Features
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="AI-Powered Generation" icon="sparkles">
+    Uses OpenAI GPT-4 to analyze your code changes and craft meaningful commit messages
+  </Card>
+  <Card title="Conventional Commits" icon="check-circle">
+    Automatically follows conventional commit format for consistent version history
+  </Card>
+  <Card title="Interactive Workflow" icon="comments">
+    Review and confirm generated messages before committing your changes
+  </Card>
+  <Card title="Secure Storage" icon="lock">
+    Your OpenAI API key is stored locally and never transmitted elsewhere
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## How It Works
 
-## Need inspiration?
+<Steps>
+  <Step title="Stage Your Changes">
+    Use `git add` to stage the files you want to commit
+  </Step>
+  <Step title="Generate Message">
+    Run `npx commitaai generate` to analyze your diff and create a commit message
+  </Step>
+  <Step title="Review and Commit">
+    Review the AI-generated message and confirm to commit your changes
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Command Reference
+
+<CardGroup cols={2}>
+  <Card title="Generate Command" icon="wand-magic-sparkles" href="/commands/generate">
+    Generate commit messages from staged Git changes
+  </Card>
+  <Card title="Configure Command" icon="gear" href="/commands/configure">
+    Manage your OpenAI API key and settings
+  </Card>
+</CardGroup>
+
+## Learn More
+
+<CardGroup cols={3}>
+  <Card title="Configuration" icon="sliders" href="/guides/configuration">
+    Customize CommitaAI behavior with .commitrc
+  </Card>
+  <Card title="Best Practices" icon="lightbulb" href="/guides/best-practices">
+    Tips for getting the most out of AI-generated commits
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/guides/troubleshooting">
+    Common issues and solutions
+  </Card>
+</CardGroup>

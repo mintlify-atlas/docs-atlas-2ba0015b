@@ -1,0 +1,80 @@
+---
+title: Introduction
+description: AI-powered CLI tool for generating meaningful Git commit messages
+---
+
+## What is CommitaAI?
+
+CommitaAI is a powerful npm package designed to automate the creation of commit messages. By leveraging AI, it analyzes the changes you've staged in your project and generates well-structured and meaningful commit messages. With just a simple command, CommitaAI identifies the differences in your code, then crafts a concise title and description for your commit.
+
+Whether you're a solo developer or part of a team, CommitaAI helps improve your project's version history by maintaining clean and descriptive commit messages. It's the perfect tool for developers who want to boost their efficiency and keep their codebase organized.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="AI-Generated Commit Messages" icon="sparkles">
+    Get clear and structured commit messages based on your Git changes using OpenAI GPT-4
+  </Card>
+  
+  <Card title="Conventional Commit Format" icon="check">
+    Automatically generates messages following conventional commit best practices
+  </Card>
+  
+  <Card title="Interactive Confirmation Workflow" icon="circle-question">
+    Review and confirm the generated message before committing
+  </Card>
+  
+  <Card title="Secure Local API Key Storage" icon="lock">
+    Your OpenAI API key is stored locally in `.env` and never shared or transmitted elsewhere
+  </Card>
+  
+  <Card title="Git Diff Analysis" icon="code-compare">
+    Intelligently analyzes staged changes using `git diff --staged`
+  </Card>
+  
+  <Card title="Simple CLI Interface" icon="terminal">
+    Easy-to-use commands with aliases for quick access
+  </Card>
+</CardGroup>
+
+## How It Works
+
+CommitaAI streamlines your commit workflow in four simple steps:
+
+<Steps>
+  <Step title="Analyze Staged Changes">
+    CommitaAI runs `git diff --staged` to analyze all your staged changes
+  </Step>
+  
+  <Step title="AI Analysis">
+    Sends the diff to the OpenAI API for intelligent analysis
+  </Step>
+  
+  <Step title="Generate Message">
+    Generates a structured and meaningful commit message following conventional commit format
+  </Step>
+  
+  <Step title="User Confirmation">
+    Prompts you to review and confirm before committing
+  </Step>
+</Steps>
+
+<Note>
+  CommitaAI only analyzes staged Git changes, ensuring sensitive files remain untouched.
+</Note>
+
+## Security & Privacy
+
+Your security is paramount:
+
+- **Local Storage**: Your OpenAI API key is stored locally in `.env` in your project directory
+- **No External Transmission**: The API key is never shared or transmitted elsewhere except to OpenAI's API
+- **Staged Changes Only**: Only analyzes files you've explicitly staged with `git add`
+
+<Info>
+  CommitaAI is open-source and licensed under MIT. Feel free to review the code and contribute!
+</Info>
+
+## Ready to Get Started?
+
+Head over to the [Installation](/installation) guide to set up CommitaAI, or jump straight to the [Quickstart](/quickstart) to start generating commit messages in minutes.

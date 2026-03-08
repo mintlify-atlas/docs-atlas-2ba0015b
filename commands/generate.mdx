@@ -1,0 +1,251 @@
+---
+title: 'Generate Command'
+description: 'Generate AI-powered commit messages from your staged Git changes'
+---
+
+## Overview
+
+The `generate` command analyzes your staged Git changes and uses OpenAI to create a meaningful, context-aware commit message. It fetches the git diff, sends it to OpenAI's GPT-4o-mini model, and presents you with a generated message that you can review before committing.
+
+## Command Syntax
+
+<CodeGroup>
+```bash Full command
+commitaai generate
+```
+
+```bash Short alias
+commitaai g
+```
+</CodeGroup>
+
+## How It Works
+
+<Steps>
+  <Step title="Verify API Key">
+    The command first checks if your OpenAI API key is configured. If not, it will prompt you to enter one (see [Configure Command](/commands/configure)).
+  </Step>
+  
+  <Step title="Check Git Repository">
+    Verifies that you're in a valid Git repository.
+  </Step>
+  
+  <Step title="Fetch Staged Changes">
+    Retrieves the git diff of your staged changes using `git diff --staged`.
+  </Step>
+  
+  <Step title="Generate Message">
+    Sends the diff to OpenAI's GPT-4o-mini model with the prompt: "Kindly help in generating a commit message for the below changes"
+  </Step>
+  
+  <Step title="Review & Confirm">
+    Displays the generated commit message and asks if you want to commit with it.
+  </Step>
+  
+  <Step title="Execute Commit">
+    If confirmed, executes `git commit -m "<generated-message>"` automatically.
+  </Step>
+</Steps>
+
+## Usage Examples
+
+### Basic Usage
+
+```bash
+# Stage your changes
+git add src/app.js src/utils.js
+
+# Generate commit message
+commitaai generate
+```
+
+**Example output:**
+```
+✔ Fetching git diff...
+✔ Generating commit message...
+✔ Commit message generated successfully!
+
+Your Commit Message:
+Refactor authentication logic and add input validation utilities
+
+? Do you want to commit with the above message? (Y/n)
+```
+
+### Using the Alias
+
+```bash
+# Stage changes
+git add .
+
+# Use short alias
+commitaai g
+```
+
+### Typical Workflow
+
+```bash
+# 1. Make code changes
+vim src/services/userService.js
+
+# 2. Stage specific files
+git add src/services/userService.js
+
+# 3. Generate and commit
+commitaai g
+# Review the generated message
+# Press Y to commit or N to abort
+```
+
+## Requirements
+
+<Note>
+  You must have **staged changes** before running this command. Use `git add <files>` to stage your changes.
+</Note>
+
+### Prerequisites
+
+- **Git Repository**: Must be run inside a Git repository
+- **Staged Changes**: At least one file must be staged using `git add`
+- **OpenAI API Key**: Valid API key must be configured (see [Configure Command](/commands/configure))
+- **Internet Connection**: Required to communicate with OpenAI API
+
+## Error Handling
+
+### No Staged Changes
+
+If you run the command without staging any changes:
+
+```bash
+commitaai generate
+# Error: No staged changes detected. Please stage your changes using `git add filename` then rerun the command
+```
+
+**Solution:**
+```bash
+git add <your-files>
+commitaai generate
+```
+
+### Not a Git Repository
+
+If run outside a Git repository:
+
+```bash
+commitaai generate
+# Error: Not a git repository.
+```
+
+**Solution:**
+```bash
+cd /path/to/your/git/repo
+commitaai generate
+```
+
+### Missing API Key
+
+If no OpenAI API key is configured:
+
+```
+OpenAI API key is not set.
+? Please enter your OpenAI API key: 
+```
+
+The command will prompt you to enter your API key and save it to `.env` in the current directory.
+
+### API Generation Failure
+
+If OpenAI fails to generate a message:
+
+```bash
+✖ Failed to generate commit message
+Failed to generate response with OpenAI.
+```
+
+This can happen due to:
+- Invalid API key
+- Network connectivity issues
+- OpenAI API rate limits
+- Insufficient API credits
+
+## Interactive Confirmation
+
+After generating a message, the command presents an interactive prompt:
+
+```
+? Do you want to commit with the above message? (Y/n)
+```
+
+- **Press Y or Enter**: Executes the commit with the generated message
+- **Press N**: Aborts the commit (outputs "Commit aborted by the user.")
+
+<Warning>
+  If you choose to commit, the changes will be committed immediately. Make sure you've reviewed the generated message and staged the correct files.
+</Warning>
+
+## Common Use Cases
+
+### Quick Commits During Development
+
+```bash
+# Rapid iteration workflow
+git add src/components/Button.jsx
+commitaai g  # Fast commit with meaningful message
+```
+
+### Committing Multiple Files
+
+```bash
+# Stage related changes
+git add src/auth/ src/middleware/
+commitaai generate
+# AI analyzes all staged changes together
+```
+
+### Review Before Committing
+
+```bash
+commitaai g
+# Review the generated message
+# If unsatisfied, press N to abort
+# Edit files or re-stage
+# Try again: commitaai g
+```
+
+## Technical Details
+
+### AI Model
+
+CommitaAI uses **OpenAI's GPT-4o-mini model** (as configured in source/src/services/aiService.js:72) to generate commit messages.
+
+### Git Diff Analysis
+
+The command uses `git diff --staged` to retrieve changes, which includes:
+- File additions/deletions
+- Line-by-line changes
+- Context around modifications
+
+### Commit Execution
+
+When you confirm, the command runs:
+```bash
+git commit -m "<generated-message>"
+```
+
+Special characters in the message are properly escaped (double quotes are escaped with backslashes).
+
+## Tips for Best Results
+
+<Note>
+  **Stage logically related changes together** for more coherent commit messages. Avoid staging unrelated changes in a single commit.
+</Note>
+
+- Stage files that represent a single logical change
+- Avoid staging too many unrelated changes at once
+- Review the generated message before committing
+- If the message isn't suitable, abort and try rephrasing your changes
+- Use descriptive variable names and comments in your code for better AI understanding
+
+## See Also
+
+- [Configure Command](/commands/configure) - Set up your OpenAI API key
+- [Quickstart](/quickstart) - Initial setup and installation

@@ -1,80 +1,194 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with CommitaAI in minutes
 ---
 
-## Get started in three steps
+This guide will walk you through generating your first AI-powered commit message with CommitaAI.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+- A Git repository initialized in your project
+- An OpenAI API key ([Get one here](https://platform.openai.com/api-keys))
+- Node.js installed (version 14.0 or higher)
+
+## Quick Start Workflow
+
+<Steps>
+  <Step title="Install or Use npx">
+    You can use CommitaAI without installing it globally:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    ```bash
+    npx commitaai --version
+    ```
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    Or install it globally for easier access:
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash
+    npm install -g commitaai
+    ```
+  </Step>
+  
+  <Step title="Configure Your OpenAI API Key">
+    Run the configuration command to set up your API key:
+    
+    ```bash
+    npx commitaai configure
+    ```
+    
+    Enter your OpenAI API key when prompted:
+    
+    ```
+    ? Enter your OpenAI API key: sk-proj-...
+    
+    🔑 API key saved successfully!
+    ```
+    
+    <Note>
+      Your API key is securely stored in `.env` in your current directory. Make sure to add `.env` to your `.gitignore` file!
+    </Note>
+  </Step>
+  
+  <Step title="Stage Your Changes">
+    Make some changes to your code and stage them with Git:
+    
+    ```bash
+    # Make changes to your files
+    # Then stage them
+    git add .
+    ```
+    
+    Or stage specific files:
+    
+    ```bash
+    git add src/components/Button.js src/styles/main.css
+    ```
+  </Step>
+  
+  <Step title="Generate a Commit Message">
+    Run the generate command (or use the `g` alias for short):
+    
+    ```bash
+    npx commitaai generate
+    # or the shorter version
+    npx commitaai g
+    ```
+    
+    You'll see a spinner while CommitaAI analyzes your changes:
+    
+    ```
+    ⠹ Fetching git diff...
+    ⠸ Generating commit message...
+    ✔ Commit message generated successfully!
+    ```
+  </Step>
+  
+  <Step title="Review and Confirm">
+    CommitaAI will display the generated commit message:
+    
+    ```
+    Your Commit Message:
+    feat: add responsive navigation component
+    
+    - Implement mobile-friendly hamburger menu
+    - Add smooth transitions and animations
+    - Update styles for better accessibility
+    
+    
+    ? Do you want to commit with the above message? (Y/n)
+    ```
+    
+    Review the message and:
+    - Press `Y` or `Enter` to commit with the generated message
+    - Press `N` to abort without committing
+    
+    If you confirm:
+    
+    ```
+    Commit successful!
+    ```
+  </Step>
+</Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+## Example Workflow
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+Here's a complete example of the CommitaAI workflow:
 
-### Step 3: Go live
+```bash Terminal
+# Make some changes to your code
+echo "console.log('Hello World');" > index.js
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+# Stage your changes
+git add index.js
 
-## Next steps
+# Generate AI commit message
+npx commitaai generate
 
-Now that you have your docs running, explore these key features:
+# Output:
+# ⠹ Fetching git diff...
+# ⠸ Generating commit message...
+# ✔ Commit message generated successfully!
+#
+# Your Commit Message:
+# feat: add initial JavaScript entry point
+#
+# - Create index.js with console log statement
+#
+# ? Do you want to commit with the above message? Yes
+# Commit successful!
+```
+
+## Tips for Best Results
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Stage Related Changes" icon="layer-group">
+    Group related changes together for more coherent commit messages
+  </Card>
+  
+  <Card title="Review Before Confirming" icon="eye">
+    Always review the generated message to ensure accuracy
+  </Card>
+  
+  <Card title="Use Descriptive File Names" icon="file-signature">
+    Clear file names help the AI generate better commit messages
+  </Card>
+  
+  <Card title="Keep Changes Focused" icon="bullseye">
+    Smaller, focused commits produce more precise messages
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="No staged changes found">
+    Make sure you've run `git add` to stage your changes before running `commitaai generate`.
+  </Accordion>
+  
+  <Accordion title="API key error">
+    If you see an API key error, run `npx commitaai configure` to set or update your OpenAI API key.
+  </Accordion>
+  
+  <Accordion title="Failed to generate commit message">
+    Check your internet connection and verify that your OpenAI API key is valid and has available credits.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Now that you've generated your first commit message, explore more features:
+
+<CardGroup cols={3}>
+  <Card title="Commands Reference" icon="terminal" href="/commands/generate">
+    Explore all available CommitaAI commands
+  </Card>
+  
+  <Card title="Configuration Guide" icon="gear" href="/guides/configuration">
+    Learn about advanced configuration options
+  </Card>
+  
+  <Card title="Best Practices" icon="star" href="/guides/best-practices">
+    Tips for getting the most out of CommitaAI
+  </Card>
+</CardGroup>

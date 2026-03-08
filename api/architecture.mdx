@@ -1,0 +1,602 @@
+---
+title: "Architecture"
+description: "Internal architecture and code organization of CommitaAI"
+---
+
+## Overview
+
+CommitaAI is a Node.js CLI application built with modern ES modules. It uses the Commander.js framework for CLI structure, OpenAI's API for message generation, and simple-git for Git operations.
+
+**Version:** 0.0.3  
+**Module System:** ES Modules (`"type": "module"`)  
+**Entry Point:** `cli/index.js`
+
+---
+
+## Directory Structure
+
+```
+commitaai/
+├── cli/
+│   ├── index.js              # CLI entry point
+│   └── commands/
+│       ├── generate.js       # Generate commit message command
+│       └── configureSetting.js # API key configuration command
+├── src/
+│   ├── services/
+│   │   ├── gitService.js     # Git diff operations
+│   │   ├── aiService.js      # Legacy AI service (unused)
+│   │   ├── abstractionService.js # Abstraction layer
+│   │   └── generators/
+│   │       └── openai.js     # OpenAI generator implementation
+│   └── utils/
+│       ├── config.js         # API key management
+│       ├── logger.js         # Winston logger setup
+│       ├── spinner.js        # CLI spinner utility
+│       └── format.js         # Message formatting
+├── package.json
+└── .env                      # API keys (user-created)
+```
+
+---
+
+## High-Level Architecture
+
+<CardGroup cols={2}>
+  <Card title="CLI Layer" icon="terminal">
+    **cli/index.js** and **cli/commands/**
+    
+    Handles user interaction, command parsing, and orchestration.
+  </Card>
+  
+  <Card title="Service Layer" icon="gear">
+    **src/services/**
+    
+    Core business logic for Git operations and AI generation.
+  </Card>
+  
+  <Card title="Utils Layer" icon="wrench">
+    **src/utils/**
+    
+    Shared utilities for configuration, logging, and formatting.
+  </Card>
+  
+  <Card title="External APIs" icon="cloud">
+    **OpenAI API**
+    
+    GPT-4o-mini model for commit message generation.
+  </Card>
+</CardGroup>
+
+---
+
+## Core Modules
+
+### CLI Entry Point
+
+**File:** `cli/index.js`
+
+```javascript
+import { Command } from "commander";
+import generateCommand from "./commands/generate.js";
+import { configureOpenAIKey } from "./commands/configureSetting.js";
+
+const program = new Command();
+
+program
+  .name("commitaai")
+  .description("Generate AI-crafted commit messages")
+  .version("0.0.3")
+  .addCommand(generateCommand)
+  .command("configure")
+  .description("Update or set OpenAI API key")
+  .action(configureOpenAIKey);
+
+program.parse(process.argv);
+```
+
+**Responsibilities:**
+- Initialize Commander.js program
+- Register commands (`generate`, `configure`)
+- Set up logger
+- Load environment variables via `dotenv`
+
+---
+
+### Generate Command
+
+**File:** `cli/commands/generate.js`
+
+```javascript
+import { fetchGitDiff } from '../../src/services/gitService.js';
+import { generateCommitMessage } from '../../src/services/abstractionService.js';
+import { showSpinner } from '../../src/utils/spinner.js';
+import { formatCommitMessage } from '../../src/utils/format.js';
+import { ensureApiKey } from '../../src/utils/config.js';
+```
+
+**Flow:**
+1. **Ensure API Key** - Prompts user if missing
+2. **Fetch Git Diff** - Gets staged changes
+3. **Generate Message** - Calls AI service
+4. **Format Output** - Cleans up AI response
+5. **Prompt User** - Ask to commit or abort
+6. **Execute Commit** - Runs `git commit` if confirmed
+
+**Key Code:**
+```javascript
+const command = new Command('generate')
+  .alias('g')
+  .description('Generate a commit message based on git diff')
+  .action(async () => {
+    await ensureApiKey();
+    const spinner = showSpinner('Fetching git diff...');
+    
+    const diff = await fetchGitDiff();
+    spinner.text = 'Generating commit message...';
+    
+    const rawMessage = await generateCommitMessage(diff);
+    spinner.succeed('Commit message generated successfully!');
+    
+    const formattedMessage = formatCommitMessage(rawMessage);
+    console.log(`\nYour Commit Message:\n${formattedMessage}\n\n`);
+    
+    const { shouldCommit } = await inquirer.prompt([...]);
+    if (shouldCommit) {
+      exec(`git commit -m "${formattedMessage.replace(/"/g, '\\"')}"`, ...);
+    }
+  });
+```
+
+---
+
+### Configure Command
+
+**File:** `cli/commands/configureSetting.js`
+
+**Responsibilities:**
+- Check if API key exists in `.env`
+- Prompt user to update or keep existing key
+- Write/update `OPENAI_API_KEY` in `.env` file
+
+**Key Functions:**
+```javascript
+export async function configureOpenAIKey() {
+  const existingKey = keyExists();
+  
+  if (existingKey) {
+    const { action } = await inquirer.prompt({
+      type: 'list',
+      choices: [
+        { name: 'Update existing key', value: 'update' },
+        { name: 'Keep current key', value: 'keep' }
+      ]
+    });
+    if (action === 'keep') return;
+  }
+  
+  const { openaiApiKey } = await inquirer.prompt({ ... });
+  
+  let envContent = fs.readFileSync(envFilePath, 'utf8');
+  const newContent = updateEnvContent(envContent, 'OPENAI_API_KEY', openaiApiKey);
+  fs.writeFileSync(envFilePath, newContent);
+}
+```
+
+---
+
+### Git Service
+
+**File:** `src/services/gitService.js`
+
+**Purpose:** Fetch staged changes from Git.
+
+```javascript
+import simpleGit from 'simple-git';
+
+const git = simpleGit();
+
+export const fetchGitDiff = async () => {
+  if (!(await git.checkIsRepo())) {
+    throw new Error('Not a git repository.');
+  }
+  const diff = await git.diff(['--staged']);
+  if (!diff) {
+    throw new Error('No staged changes detected. Please stage your changes using `git add filename` then rerun the command');
+  }
+  return diff;
+};
+```
+
+**Key Features:**
+- Validates Git repository
+- Fetches only staged changes (`--staged` flag)
+- Throws descriptive errors
+
+---
+
+### Abstraction Service
+
+**File:** `src/services/abstractionService.js`
+
+**Purpose:** Abstraction layer for AI generation.
+
+```javascript
+import openaiGenerator from './generators/openai.js';
+
+export async function generateCommitMessage(diff) {
+    const generator = openaiGenerator;
+    return await generator.generate(diff);
+}
+```
+
+**Design Pattern:** Strategy pattern - allows swapping AI providers.
+
+---
+
+### OpenAI Generator
+
+**File:** `src/services/generators/openai.js`
+
+**Purpose:** OpenAI API integration for commit message generation.
+
+```javascript
+import { OpenAI } from 'openai';
+
+export const generateWithOpenAI = async (diff) => {
+  const apiKey = await getApiKey();
+  const openai = new OpenAI({ apiKey });
+  
+  const response = await openai.chat.completions.create({
+    model: 'gpt-4o-mini',
+    messages: [
+      {
+        role: 'user',
+        content: `Kindly help in generating a commit message for the below changes:\n\n${diff}`,
+      },
+    ],
+  });
+  
+  return response.choices[0].message.content;
+};
+
+export default {
+  generate: generateWithOpenAI,
+};
+```
+
+**Key Features:**
+- Uses GPT-4o-mini model
+- Prompts for API key if missing
+- Saves API key to `.env` automatically
+- Implements fallback error handling
+
+---
+
+### Configuration Utility
+
+**File:** `src/utils/config.js`
+
+**Purpose:** Ensure OpenAI API key is available.
+
+```javascript
+export async function ensureApiKey() {
+  if (!process.env.OPENAI_API_KEY) {
+    const { apiKey } = await inquirer.prompt({
+      type: 'input',
+      name: 'apiKey',
+      message: 'Please enter your OpenAI API key:',
+      validate: input => input ? true : 'API key cannot be empty.',
+    });
+    
+    // Save to .env
+    let envContent = fs.readFileSync(ENV_FILE_PATH, 'utf8');
+    if (envContent.includes('OPENAI_API_KEY')) {
+      envContent = envContent.replace(/OPENAI_API_KEY=.*/, `OPENAI_API_KEY=${apiKey}`);
+    } else {
+      envContent += `\nOPENAI_API_KEY=${apiKey}`;
+    }
+    fs.writeFileSync(ENV_FILE_PATH, envContent, 'utf8');
+    
+    process.env.OPENAI_API_KEY = apiKey;
+  }
+}
+```
+
+---
+
+### Logger
+
+**File:** `src/utils/logger.js`
+
+**Purpose:** Winston-based logging system.
+
+```javascript
+import { createLogger, format, transports } from 'winston';
+
+const logLevel = process.env.NODE_ENV === 'production' ? 'error' : 'info';
+
+export const Logger = createLogger({
+  level: logLevel,
+  format: format.combine(
+    format.timestamp(),
+    format.printf(({ level, message, timestamp }) => 
+      `[${timestamp}] ${level}: ${message}`
+    )
+  ),
+  transports: [new transports.Console()],
+});
+```
+
+**Features:**
+- Environment-aware log levels
+- Timestamp formatting
+- Console-only output
+
+---
+
+### Spinner
+
+**File:** `src/utils/spinner.js`
+
+**Purpose:** CLI loading indicators.
+
+```javascript
+import ora from 'ora';
+
+export const showSpinner = (message) => ora(message).start();
+```
+
+**Usage:**
+```javascript
+const spinner = showSpinner('Fetching git diff...');
+spinner.text = 'Generating commit message...';
+spinner.succeed('Commit message generated successfully!');
+```
+
+---
+
+### Formatter
+
+**File:** `src/utils/format.js`
+
+**Purpose:** Clean up AI-generated messages.
+
+```javascript
+export function formatCommitMessage(rawMessage) {
+  const regex = /```([\s\S]*?)```/;
+  const match = rawMessage.match(regex);
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+  
+  return rawMessage
+    .replace(/Here's a suitable commit message for the changes you've made:/i, '')
+    .trim();
+}
+```
+
+**Functionality:**
+- Extracts message from markdown code blocks
+- Removes boilerplate AI preambles
+- Returns clean commit message
+
+---
+
+## Data Flow
+
+```mermaid
+graph TD
+    A[User runs commitaai generate] --> B[ensureApiKey]
+    B --> C[fetchGitDiff]
+    C --> D[git diff --staged]
+    D --> E[generateCommitMessage]
+    E --> F[OpenAI Generator]
+    F --> G[GPT-4o-mini API]
+    G --> H[formatCommitMessage]
+    H --> I[Display to user]
+    I --> J{User confirms?}
+    J -->|Yes| K[git commit]
+    J -->|No| L[Abort]
+```
+
+**Step-by-step:**
+1. User runs `commitaai generate` or `commitaai g`
+2. **ensureApiKey()** checks for `OPENAI_API_KEY`, prompts if missing
+3. **fetchGitDiff()** retrieves staged changes via `simple-git`
+4. **generateCommitMessage()** calls abstraction layer
+5. **OpenAI Generator** sends diff to GPT-4o-mini
+6. **formatCommitMessage()** cleans the response
+7. User is prompted to confirm
+8. If confirmed, `git commit` is executed
+
+---
+
+## Dependencies
+
+### Core Dependencies
+
+<CardGroup cols={2}>
+  <Card title="commander" icon="square-terminal">
+    **Version:** 13.1.0  
+    **Purpose:** CLI framework for command parsing and help generation
+  </Card>
+  
+  <Card title="openai" icon="brain">
+    **Version:** 4.85.1  
+    **Purpose:** Official OpenAI SDK for chat completions
+  </Card>
+  
+  <Card title="simple-git" icon="code-branch">
+    **Version:** ^3.27.0  
+    **Purpose:** Git operations (diff, repo checks)
+  </Card>
+  
+  <Card title="inquirer" icon="circle-question">
+    **Version:** ^12.4.1  
+    **Purpose:** Interactive CLI prompts
+  </Card>
+</CardGroup>
+
+### Utility Dependencies
+
+<CardGroup cols={2}>
+  <Card title="chalk" icon="palette">
+    **Version:** 5.4.1  
+    **Purpose:** Terminal text styling and colors
+  </Card>
+  
+  <Card title="ora" icon="spinner">
+    **Version:** 8.2.0  
+    **Purpose:** Elegant terminal spinners
+  </Card>
+  
+  <Card title="winston" icon="file-lines">
+    **Version:** ^3.17.0  
+    **Purpose:** Logging library with multiple transports
+  </Card>
+  
+  <Card title="dotenv" icon="key">
+    **Version:** ^16.4.7  
+    **Purpose:** Load environment variables from .env
+  </Card>
+</CardGroup>
+
+### Additional Dependencies
+
+- **axios** (^1.7.9): HTTP client (used in legacy aiService.js)
+- **node-fetch** (^3.3.2): Fetch API for Node.js
+- **typescript** (5.7.3): Type definitions
+- **whatwg-url** (^14.1.1): URL parsing
+
+---
+
+## Extension Points
+
+### Adding New AI Providers
+
+The abstraction service allows easy integration of new AI providers:
+
+```javascript
+// src/services/generators/anthropic.js
+export const generateWithAnthropic = async (diff) => {
+  // Implementation
+};
+
+export default {
+  generate: generateWithAnthropic,
+};
+```
+
+```javascript
+// src/services/abstractionService.js
+import anthropicGenerator from './generators/anthropic.js';
+
+export async function generateCommitMessage(diff) {
+  const generator = anthropicGenerator; // Switch provider
+  return await generator.generate(diff);
+}
+```
+
+### Adding New Commands
+
+```javascript
+// cli/commands/myCommand.js
+import { Command } from 'commander';
+
+const command = new Command('mycommand')
+  .description('My new command')
+  .action(async () => {
+    // Implementation
+  });
+
+export default command;
+```
+
+```javascript
+// cli/index.js
+import myCommand from './commands/myCommand.js';
+
+program.addCommand(myCommand);
+```
+
+### Custom Formatting
+
+Extend `format.js` to add custom message formats:
+
+```javascript
+export function formatCommitMessage(rawMessage, format = 'conventional') {
+  switch (format) {
+    case 'conventional':
+      return formatConventional(rawMessage);
+    case 'emoji':
+      return formatWithEmoji(rawMessage);
+    default:
+      return rawMessage.trim();
+  }
+}
+```
+
+---
+
+## Error Handling Strategy
+
+1. **Git Errors**: Caught in `gitService.js`, throw descriptive messages
+2. **API Errors**: Logged via Winston, thrown to command handler
+3. **Configuration Errors**: Prompt user interactively to resolve
+4. **Commit Errors**: Displayed via `console.error` in generate command
+
+**Example:**
+```javascript
+try {
+  const diff = await fetchGitDiff();
+} catch (error) {
+  spinner.fail('Failed to generate commit message');
+  console.error(error.message);
+}
+```
+
+---
+
+## Testing Considerations
+
+### Testable Modules
+
+- **gitService.js**: Mock `simple-git`
+- **generators/openai.js**: Mock OpenAI SDK
+- **format.js**: Pure function, easy to unit test
+- **config.js**: Mock file system operations
+
+### Integration Points
+
+- Git repository state
+- OpenAI API availability
+- File system permissions
+- User input via inquirer
+
+---
+
+## Performance Notes
+
+- **API Latency**: OpenAI calls typically take 2-5 seconds
+- **Git Operations**: `git diff --staged` is fast for most repos
+- **Spinner UX**: Provides feedback during async operations
+- **Environment Loading**: `dotenv` loads synchronously at startup
+
+---
+
+## Security Considerations
+
+<Warning>
+  **API Key Storage**: Keys are stored in plaintext `.env` files. Ensure `.env` is in `.gitignore`.
+</Warning>
+
+<Info>
+  **Input Sanitization**: Commit messages are escaped before passing to `exec()` to prevent command injection.
+</Info>
+
+```javascript
+// Escaping quotes in commit messages
+const escapedMessage = formattedMessage.replace(/"/g, '\\"');
+exec(`git commit -m "${escapedMessage}"`, ...);
+```

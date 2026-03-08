@@ -1,0 +1,393 @@
+---
+title: Best Practices
+description: Get the most out of AI-generated commit messages
+---
+
+Follow these best practices to create meaningful, consistent, and useful commit messages with CommitaAI.
+
+## Stage Changes Atomically
+
+The quality of your commit message depends on the quality of your changes. Stage related changes together for the best results.
+
+<Tip>
+  **One logical change per commit** - This makes your git history clearer and AI-generated messages more accurate.
+</Tip>
+
+### Good Staging Examples
+
+```bash
+# Stage only authentication-related files
+git add src/auth/login.js src/auth/session.js
+commitaai generate
+```
+
+```bash
+# Stage all test files for a specific feature
+git add tests/user/*.test.js
+commitaai generate
+```
+
+```bash
+# Stage documentation updates separately from code
+git add README.md docs/api.md
+commitaai generate
+```
+
+### Avoid Mixing Unrelated Changes
+
+<Warning>
+  Don't stage unrelated changes together. This makes both the commit history and AI-generated messages confusing.
+</Warning>
+
+```bash
+# Bad: Mixing feature code with bug fixes
+git add src/new-feature.js src/bugfix.js
+
+# Good: Separate commits
+git add src/new-feature.js
+commitaai generate
+
+git add src/bugfix.js
+commitaai generate
+```
+
+## Understanding Conventional Commit Types
+
+CommitaAI uses the Conventional Commits specification. Choose the right type for your changes:
+
+<AccordionGroup>
+  <Accordion title="feat - New Features">
+    Use `feat` when adding new functionality that didn't exist before.
+    
+    **Examples:**
+    - Adding a new API endpoint
+    - Implementing user authentication
+    - Creating a new UI component
+    - Adding export functionality
+    
+    ```json .commitrc
+    {
+      "type": "feat",
+      "scope": "api",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="fix - Bug Fixes">
+    Use `fix` when correcting incorrect behavior or errors.
+    
+    **Examples:**
+    - Fixing a crash or error
+    - Correcting calculation logic
+    - Resolving security vulnerabilities
+    - Fixing broken links
+    
+    ```json .commitrc
+    {
+      "type": "fix",
+      "scope": "auth",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="docs - Documentation">
+    Use `docs` for documentation-only changes (no code changes).
+    
+    **Examples:**
+    - Updating README files
+    - Adding code comments
+    - Creating API documentation
+    - Fixing typos in docs
+    
+    ```json .commitrc
+    {
+      "type": "docs",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="style - Code Style">
+    Use `style` for formatting changes that don't affect functionality.
+    
+    **Examples:**
+    - Fixing indentation
+    - Removing trailing whitespace
+    - Adding missing semicolons
+    - Running prettier/eslint --fix
+    
+    ```json .commitrc
+    {
+      "type": "style",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="refactor - Code Refactoring">
+    Use `refactor` when restructuring code without changing behavior.
+    
+    **Examples:**
+    - Extracting functions
+    - Renaming variables for clarity
+    - Simplifying complex logic
+    - Moving code between files
+    
+    ```json .commitrc
+    {
+      "type": "refactor",
+      "scope": "services",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="test - Testing">
+    Use `test` when adding or updating tests.
+    
+    **Examples:**
+    - Adding unit tests
+    - Creating integration tests
+    - Updating existing test cases
+    - Fixing flaky tests
+    
+    ```json .commitrc
+    {
+      "type": "test",
+      "scope": "integration",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="chore - Maintenance Tasks">
+    Use `chore` for maintenance work that doesn't affect the application.
+    
+    **Examples:**
+    - Updating dependencies
+    - Configuring build tools
+    - Adding .gitignore rules
+    - Updating CI/CD pipelines
+    
+    ```json .commitrc
+    {
+      "type": "chore",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="perf - Performance">
+    Use `perf` for performance improvements.
+    
+    **Examples:**
+    - Optimizing database queries
+    - Reducing bundle size
+    - Caching expensive operations
+    - Improving algorithm efficiency
+    
+    ```json .commitrc
+    {
+      "type": "perf",
+      "scope": "database",
+      "format": "Conventional"
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Writing Effective Scopes
+
+Scopes provide context about which part of your codebase changed. Use clear, consistent scope names:
+
+### Scope Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Be Specific" icon="bullseye">
+    Use specific scopes that identify the affected area: `auth`, `api`, `database`, `ui`
+  </Card>
+  <Card title="Stay Consistent" icon="check">
+    Use the same scope names across your project. Document them in your team's guidelines.
+  </Card>
+  <Card title="Keep It Short" icon="compress">
+    Use concise scope names: `cli` instead of `command-line-interface`
+  </Card>
+  <Card title="Use Project Areas" icon="folder">
+    Match your codebase structure: `payments`, `notifications`, `analytics`
+  </Card>
+</CardGroup>
+
+### Common Scope Examples
+
+```bash
+# Frontend scopes
+feat(ui): add dark mode toggle
+feat(components): create reusable Button component
+fix(routing): correct navigation to profile page
+
+# Backend scopes
+feat(api): add user registration endpoint
+fix(database): resolve connection pool leak
+perf(cache): implement Redis caching layer
+
+# Infrastructure scopes
+chore(ci): update GitHub Actions workflow
+chore(deps): upgrade React to v18
+chore(docker): optimize container build
+```
+
+## Always Review Before Committing
+
+<Warning>
+  **Never commit blindly** - Always review the AI-generated message to ensure it accurately describes your changes.
+</Warning>
+
+When CommitaAI presents a generated message:
+
+1. **Read it carefully** - Does it accurately describe what you changed?
+2. **Check the type** - Is it using the correct commit type (feat, fix, etc.)?
+3. **Verify the scope** - Does the scope match the affected area?
+4. **Edit if needed** - The AI is smart, but you know your code best
+5. **Decline if necessary** - You can say "no" and edit the commit manually
+
+### When to Edit Generated Messages
+
+<Accordion title="The message is too vague">
+  If the AI generates a generic message like "update files", edit it to be more specific:
+  
+  ```diff
+  - chore: update files
+  + feat(api): add rate limiting to authentication endpoints
+  ```
+</Accordion>
+
+<Accordion title="The message misses important context">
+  Add context that the AI couldn't infer from the code:
+  
+  ```diff
+  - fix: update validation
+  + fix(auth): prevent race condition in token validation
+  ```
+</Accordion>
+
+<Accordion title="Multiple unrelated changes were staged">
+  If you accidentally staged unrelated changes, unstage them and commit separately:
+  
+  ```bash
+  # Unstage specific files
+  git reset HEAD src/unrelated-file.js
+  
+  # Generate message for remaining staged files
+  commitaai generate
+  ```
+</Accordion>
+
+## Team Workflows
+
+### Standardize Configuration
+
+Commit your `.commitrc` file to ensure consistent commit messages across the team:
+
+```bash
+# Add .commitrc to your repository
+git add .commitrc
+git commit -m "chore: add CommitaAI configuration"
+git push
+```
+
+### Document Your Conventions
+
+Create a `CONTRIBUTING.md` file that documents:
+
+- Which commit types to use for different changes
+- Scope naming conventions for your project
+- Examples of good commit messages
+- When to edit AI-generated messages
+
+### Code Review Integration
+
+During code reviews, check that:
+
+- Commits are atomic (one logical change per commit)
+- Commit messages accurately describe changes
+- The correct type and scope are used
+- The commit history tells a clear story
+
+<Tip>
+  **Squash commits wisely** - When squashing commits during pull requests, take time to write a comprehensive commit message that summarizes all changes.
+</Tip>
+
+## Real-World Scenarios
+
+### Scenario 1: Adding a New Feature
+
+```bash
+# 1. Create a feature branch
+git checkout -b feat/user-export
+
+# 2. Make changes to add export functionality
+# ... code changes ...
+
+# 3. Stage only the export-related files
+git add src/services/exportService.js src/api/exportRoutes.js
+
+# 4. Generate and review commit message
+commitaai generate
+# AI suggests: "feat(api): add user data export functionality"
+
+# 5. Commit if the message looks good
+```
+
+### Scenario 2: Fixing a Bug
+
+```bash
+# 1. Stage the bug fix
+git add src/utils/validation.js
+
+# 2. Generate message
+commitaai generate
+# AI suggests: "fix(validation): prevent null pointer in email validator"
+
+# 3. Edit to add issue reference
+# Final: "fix(validation): prevent null pointer in email validator (#123)"
+```
+
+### Scenario 3: Updating Dependencies
+
+```bash
+# 1. Stage package files
+git add package.json package-lock.json
+
+# 2. Set .commitrc for chore type
+echo '{"type": "chore", "format": "Conventional"}' > .commitrc
+
+# 3. Generate message
+commitaai generate
+# AI suggests: "chore: update project dependencies"
+
+# 4. Edit to be specific
+# Final: "chore(deps): update OpenAI SDK to v4.85.1"
+```
+
+## Summary
+
+<CardGroup cols={2}>
+  <Card title="Stage Atomically" icon="layer-group">
+    One logical change per commit for clearer history
+  </Card>
+  <Card title="Review Generated Messages" icon="eye">
+    Always verify accuracy before committing
+  </Card>
+  <Card title="Use Conventional Commits" icon="tags">
+    Choose the right type: feat, fix, docs, etc.
+  </Card>
+  <Card title="Write Clear Scopes" icon="crosshairs">
+    Be specific and consistent with scope names
+  </Card>
+</CardGroup>
+
+<Note>
+  These practices will help you maintain a clean, meaningful git history that makes it easier to track changes, debug issues, and collaborate with your team.
+</Note>
