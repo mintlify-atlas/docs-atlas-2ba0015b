@@ -51,7 +51,7 @@
     ]
   },
   "keyFeatures": [
-    "AI-generated commit messages using OpenAI GPT-4",
+    "AI-generated commit messages using OpenAI GPT-4o-mini",
     "Conventional commit format compliance",
     "Interactive confirmation workflow",
     "Secure local API key storage",
