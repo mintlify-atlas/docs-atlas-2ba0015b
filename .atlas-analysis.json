@@ -1,0 +1,68 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "CommitaAI",
+  "projectDescription": "AI-powered tool that generates clear, descriptive commit messages from staged Git changes using OpenAI",
+  "theme": "aspen",
+  "primaryColor": "#cb0404",
+  "lightColor": "#f3d2d2",
+  "darkColor": "#e37b84",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "commands/generate",
+              "commands/configure"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/configuration",
+              "guides/best-practices",
+              "guides/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "api/cli-reference",
+              "api/architecture"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "AI-generated commit messages using OpenAI GPT-4",
+    "Conventional commit format compliance",
+    "Interactive confirmation workflow",
+    "Secure local API key storage",
+    "Git diff analysis and parsing"
+  ],
+  "publicApiSurface": [
+    "commitaai generate (alias: g)",
+    "commitaai configure",
+    "fetchGitDiff()",
+    "generateCommitMessage(diff)",
+    "ensureApiKey()",
+    "configureOpenAIKey()"
+  ]
+}
